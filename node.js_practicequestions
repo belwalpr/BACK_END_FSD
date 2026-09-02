@@ -1,0 +1,189 @@
+// === 1. Promises – Basic[cite: 1] ===
+// Create a Promise that resolves with "Data fetched successfully" after 2 seconds[cite: 1].
+const basicPromise = new Promise((resolve) => {
+  setTimeout(() => {
+    resolve("Data fetched successfully");
+  }, 2000);
+});
+
+basicPromise.then((message) => console.log(message));
+
+
+// === 2. Promise with Resolve/Reject[cite: 1] ===
+// Create a Promise that checks a user's age[cite: 1].
+function checkAge(age) {
+  return new Promise((resolve, reject) => {
+    if (age >= 18) {
+      resolve("Eligible"); // If age >= 18 -> resolve "Eligible"[cite: 1]
+    } else {
+      reject("Not Eligible"); // Otherwise -> reject "Not Eligible"[cite: 1]
+    }
+  });
+}
+
+checkAge(20)
+  .then((res) => console.log("Q2 (Age 20):", res))
+  .catch((err) => console.error("Q2 Error:", err)); // Handle both using .then() and .catch()[cite: 1]
+
+
+// === 3. Promise Chaining[cite: 1] ===
+// Create three functions: loginUser(), getUserDetails(), getUserOrders()[cite: 1].
+const loginUser = () => Promise.resolve("User logged in");
+const getUserDetails = () => Promise.resolve("User details fetched");
+const getUserOrders = () => Promise.resolve("User orders fetched");
+
+// Execute them sequentially using Promise chaining[cite: 1].
+loginUser()
+  .then((res) => {
+    console.log("Q3:", res);
+    return getUserDetails();
+  })
+  .then((res) => {
+    console.log("Q3:", res);
+    return getUserOrders();
+  })
+  .then((res) => {
+    console.log("Q3:", res);
+  });
+
+
+// === 4. Promise.all()[cite: 1] ===
+// Create three Promises taking different amounts of time[cite: 1].
+const fetchUsers = new Promise((res) => setTimeout(() => res("Users fetched"), 1000));
+const fetchProducts = new Promise((res) => setTimeout(() => res("Products fetched"), 500));
+const fetchOrders = new Promise((res) => setTimeout(() => res("Orders fetched"), 1500));
+
+// Use Promise.all() to execute them and display all results[cite: 1].
+Promise.all([fetchUsers, fetchProducts, fetchOrders])
+  .then((results) => console.log("Q4 Promise.all Results:", results));
+
+
+// === 5. Convert Promise to async/await[cite: 1] ===
+function getData() {
+  return new Promise((resolve) => {
+    setTimeout(() => {
+      resolve("Data received");
+    }, 2000);
+  });
+}
+
+// Write an async function using await to display the result[cite: 1].
+async function displayData() {
+  const result = await getData();
+  console.log("Q5 Output:", result);
+}
+displayData();
+
+
+// === 6. Async/Await Error Handling[cite: 1] ===
+// Create an asynchronous function that returns a rejected Promise[cite: 1].
+async function getRejectedData() {
+  return Promise.reject("Error: Unable to fetch data");
+}
+
+// Handle the error using try...catch[cite: 1].
+async function handleDataError() {
+  try {
+    await getRejectedData();
+  } catch (error) {
+    console.log("Q6 Output:", error);
+  }
+}
+handleDataError();
+
+
+// === 7. Sequential Async Operations[cite: 1] ===
+// Create three asynchronous functions returning data after a delay[cite: 1].
+const getUser = () => new Promise(res => setTimeout(() => res("User Data"), 500));
+const getProfile = () => new Promise(res => setTimeout(() => res("Profile Data"), 500));
+const getPosts = () => new Promise(res => setTimeout(() => res("Posts Data"), 500));
+
+// Use async/await to execute them one after another[cite: 1].
+async function fetchAllSequentially() {
+  console.log("Q7:", await getUser());
+  console.log("Q7:", await getProfile());
+  console.log("Q7:", await getPosts());
+}
+fetchAllSequentially();
+
+
+// === 8. Event Loop – Predict the Output[cite: 1] ===
+/*
+OUTPUT: 
+A
+D
+C
+B
+
+WHY:
+- "A" and "D" are synchronous and run first on the Call Stack.
+- The Promise.resolve() ".then()" block goes to the Microtask Queue ("C").
+- The setTimeout callback goes to the Callback (Macrotask) Queue ("B").
+- The Microtask Queue is always emptied before the Callback Queue, meaning "C" prints before "B".
+*/
+
+
+// === 9. Event Loop – Explain Execution Order[cite: 1] ===
+/*
+OUTPUT: 
+Start
+End
+Promise
+Timeout
+
+ROLE EXPLANATION:
+1. Call Stack: Executes synchronous code first ("Start", then "End").
+2. Microtask Queue: Handles Promise callbacks. It has higher priority than the Callback Queue. "Promise" is placed here and executes immediately after the Call Stack is empty.
+3. Callback Queue: Handles Macrotasks like setTimeout. "Timeout" is placed here and waits for both the Call Stack and Microtask Queue to be completely empty before executing.
+*/
+
+
+// === 10. Advanced – async/await + Event Loop[cite: 1] ===
+/*
+EXACT OUTPUT:
+1
+3
+6
+4
+5
+2
+
+EXECUTION ORDER:
+1. console.log("1") executes synchronously.
+2. setTimeout queues "2" in the Macrotask Queue.
+3. test() is called. console.log("3") executes synchronously.
+4. await Promise.resolve() pauses the rest of test(), queuing console.log("4") in the Microtask Queue.
+5. Promise.resolve().then() queues console.log("5") in the Microtask Queue.
+6. console.log("6") executes synchronously.
+7. Call stack is empty. Microtasks run in order: "4", then "5".
+8. Macrotasks run: "2".
+*/
+
+
+// === 11. Challenge Question ⭐[cite: 1] ===
+/*
+EXACT OUTPUT:
+Start
+Async 1
+End
+Promise 1
+Async 2
+Timeout 1
+Timeout 2
+
+WHY / CATEGORIZATION[cite: 1]:
+1. Synchronous Code (Executes immediately):
+   - console.log("Start")
+   - demo() is called -> console.log("Async 1")
+   - console.log("End")
+
+2. Microtasks (Execute next):
+   - The outer Promise.resolve().then() queues "Promise 1". Inside this, it queues a new macrotask ("Timeout 2").
+   - The await inside demo() queues the rest of the function ("Async 2") as a microtask.
+   - Order of Microtasks: "Promise 1" -> "Async 2".
+
+3. Macrotasks (Execute last):
+   - The first setTimeout queues "Timeout 1".
+   - The setTimeout inside the Promise queued "Timeout 2".
+   - Order of Macrotasks: "Timeout 1" -> "Timeout 2".
+*/
